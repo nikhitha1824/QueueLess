@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QueueLess Admin — Control Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="admin-layout">
+
+  <!-- ── Header ── -->
+  <header class="glass-panel admin-header">
+    <div class="header-content">
+      <div class="header-brand">
+        <i class="fas fa-crown" style="color:var(--amber)"></i>
+        QueueLess Admin
+      </div>
+      <div class="header-actions">
+        <a href="/" class="ghost-link"><i class="fas fa-arrow-left"></i> User Portal</a>
+        <span id="adminUserDisplay" class="admin-info"></span>
+        <button id="adminLogoutButton" class="ghost-button" style="display:none" onclick="adminLogout()">
+          <i class="fas fa-sign-out-alt"></i> Sign Out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Auth Shell ── -->
+  <div id="adminAuthShell" class="admin-auth-shell" style="display:flex">
+    <div class="admin-auth-grid">
+
+      <section class="auth-intro glass-panel">
+        <p class="eyebrow"><i class="fas fa-shield-halved"></i> Restricted Access</p>
+        <h2>QueueLess Control Center</h2>
+        <p class="auth-copy">Manage the live queue, call the next token, resolve tickets, and monitor alerts — all from one secure dashboard.</p>
+
+        <div class="auth-feature-list">
+          <div class="auth-feature-item">
+            <i class="fas fa-ticket-alt"></i>
+            <div>
+              <strong>Queue Operations</strong>
+              <p>Call next, complete, pause, cancel, and reset tokens in real time.</p>
+            </div>
+          </div>
+          <div class="auth-feature-item">
+            <i class="fas fa-chart-line"></i>
+            <div>
+              <strong>Live Metrics</strong>
+              <p>Track wait times, throughput, and service trends as they happen.</p>
+            </div>
+          </div>
+          <div class="auth-feature-item">
+            <i class="fas fa-bell"></i>
+            <div>
+              <strong>Alert Monitoring</strong>
+              <p>Queue spike warnings and SLA breaches flagged automatically.</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="auth-note"><span>Tip:</span> Use your admin credentials to unlock the dashboard.</p>
+      </section>
+
+      <div class="auth-card glass-panel">
+        <div class="auth-header">
+          <div class="auth-icon-wrap"><i class="fas fa-lock"></i></div>
+          <h2>Sign In</h2>
+          <p>Access the admin control center</p>
+        </div>
+        <form id="adminLoginForm" class="auth-form" onsubmit="adminLogin(event)">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="adminUsername" name="username" required placeholder="admin" autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="adminPassword" name="password" required placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <div id="adminLoginError" class="error-message" style="display:none"></div>
+          <button type="submit" id="adminLoginButton" class="primary-button" style="width:100%">
+            <span class="btn-spinner"></span>
+            <span class="btn-label"><i class="fas fa-sign-in-alt"></i> Sign In</span>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Workspace ── -->
+  <div id="adminWorkspace" class="admin-workspace" style="display:none">
+
+    <!-- Tab nav -->
+    <nav class="admin-tabs glass-panel">
+      <button class="tab-button active" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <i class="fas fa-gauge-high"></i> Dashboard
+      </button>
+      <button class="tab-button" data-tab="queue" onclick="switchTab('queue')">
+        <i class="fas fa-list-check"></i> Queue
+      </button>
+      <button class="tab-button" data-tab="tokens" onclick="switchTab('tokens')">
+        <i class="fas fa-ticket-alt"></i> Tokens
+      </button>
+      <button class="tab-button" data-tab="analytics" onclick="switchTab('analytics')">
+        <i class="fas fa-chart-line"></i> Analytics
+      </button>
+      <button class="tab-button" data-tab="alerts" onclick="switchTab('alerts')">
+        <i class="fas fa-bell"></i> Alerts
+      </button>
+      <button class="tab-button" data-tab="locations" onclick="switchTab('locations')">
+        <i class="fas fa-map-marker-alt"></i> Locations
+      </button>
+    </nav>
+
+    <!-- ═══ DASHBOARD TAB ═══ -->
+    <div class="tab-content active" id="dashboard-tab">
+      <div class="workspace-section">
+
+        <!-- KPIs -->
+        <div class="admin-kpi-grid">
+          <div class="kpi-card accent-blue">
+            <div class="kpi-icon"><i class="fas fa-users"></i></div>
+            <div class="kpi-content">
+              <div class="kpi-value" id="dashQueueSize">0</div>
+              <div class="kpi-label">In Queue</div>
+            </div>
+          </div>
+          <div class="kpi-card accent-purple">
+            <div class="kpi-icon"><i class="fas fa-hourglass-half"></i></div>
+            <div class="kpi-content">
+              <div class="kpi-value" id="dashAvgWait">0m</div>
+              <div class="kpi-label">Avg Wait</div>
+            </div>
+          </div>
+          <div class="kpi-card accent-green">
+            <div class="kpi-icon"><i class="fas fa-circle-check"></i></div>
+            <div class="kpi-content">
+              <div class="kpi-value" id="dashCompleted">0</div>
+              <div class="kpi-label">Completed</div>
+            </div>
+          </div>
+          <div class="kpi-card accent-amber">
+            <div class="kpi-icon"><i class="fas fa-gauge-high"></i></div>
+            <div class="kpi-content">
+              <div class="kpi-value" id="dashThroughput">0/h</div>
+              <div class="kpi-label">Throughput</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Queue actions -->
+        <div class="queue-controls glass-panel">
+          <div class="queue-controls-left">
+            <button class="btn-action btn-next" onclick="callNext()">
+              <i class="fas fa-forward-step"></i> Call Next
+            </button>
+            <button class="btn-action btn-complete" onclick="completeToken()">
+              <i class="fas fa-check"></i> Complete
+            </button>
+          </div>
+          <div class="queue-controls-right">
+            <button class="btn-action btn-export" onclick="exportTodayData()">
+              <i class="fas fa-download"></i> Export
+            </button>
+            <button class="btn-action btn-reset" onclick="confirmReset()">
+              <i class="fas fa-rotate-right"></i> Reset Queue
+            </button>
+          </div>
+        </div>
+
+        <!-- Now serving -->
+        <div class="section-card glass-panel">
+          <h3><i class="fas fa-circle-play" style="color:var(--emerald);margin-right:8px"></i>Now Serving</h3>
+          <div id="dashServing" class="serving-display">
+            <p style="color:var(--text-3);font-size:.88rem">No token is currently being served</p>
+          </div>
+        </div>
+
+        <!-- Staffing -->
+        <div class="section-card glass-panel">
+          <h3><i class="fas fa-person-shelter" style="color:var(--sky);margin-right:8px"></i>Staffing Recommendation</h3>
+          <div id="dashStaffing">
+            <p style="color:var(--text-3);font-size:.88rem">Loading recommendation…</p>
+          </div>
+        </div>
+
+        <!-- Activity feed -->
+        <div class="section-card glass-panel">
+          <h3><i class="fas fa-wave-square" style="color:var(--indigo);margin-right:8px"></i>Recent Activity</h3>
+          <div id="dashActivityFeed" class="activity-list">
+            <p style="color:var(--text-3);font-size:.88rem">No activity yet.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══ QUEUE TAB ═══ -->
+    <div class="tab-content" id="queue-tab">
+      <div class="workspace-section">
+        <h2>Live Queue Board</h2>
+
+        <div class="queue-controls glass-panel">
+          <div class="queue-controls-left">
+            <button class="btn-action btn-next" onclick="callNext()">
+              <i class="fas fa-forward-step"></i> Call Next
+            </button>
+            <button class="btn-action btn-complete" onclick="completeToken()">
+              <i class="fas fa-check"></i> Mark Complete
+            </button>
+          </div>
+          <div class="queue-controls-right">
+            <button class="btn-action btn-reset" onclick="confirmReset()">
+              <i class="fas fa-trash-can"></i> Reset All
+            </button>
+          </div>
+        </div>
+
+        <div id="adminTokenBoard">
+          <p style="color:var(--text-3);padding:20px;text-align:center">Loading queue…</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TOKENS TAB ═══ -->
+    <div class="tab-content" id="tokens-tab">
+      <div class="workspace-section">
+        <h2>Token Management</h2>
+
+        <div class="section-card glass-panel">
+          <h3>Search Token</h3>
+          <div class="search-bar" style="margin-bottom:14px">
+            <div class="input-wrap">
+              <i class="fa-solid fa-hashtag input-icon"></i>
+              <input type="text" id="tokenSearchInput" class="modern-input" placeholder="Enter token label e.g. T5" maxlength="6" />
+            </div>
+            <button class="secondary-button" onclick="searchToken()"><i class="fas fa-magnifying-glass"></i> Search</button>
+          </div>
+          <div id="tokenSearchResult"></div>
+        </div>
+
+        <div class="section-card glass-panel">
+          <h3>Completed Tokens</h3>
+          <div id="completedList" class="completed-grid">
+            <p style="color:var(--text-3);font-size:.88rem">No completed tokens yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ ANALYTICS TAB ═══ -->
+    <div class="tab-content" id="analytics-tab">
+      <div class="workspace-section">
+        <h2>Analytics & Insights</h2>
+
+        <div class="analytics-grid">
+          <div class="analytics-card glass-panel">
+            <h4>By Service Category</h4>
+            <div id="analyticsCategories">
+              <p style="color:var(--text-3);font-size:.85rem">Loading…</p>
+            </div>
+          </div>
+          <div class="analytics-card glass-panel">
+            <h4>Peak Hours Today</h4>
+            <div id="analyticsPeakHours">
+              <p style="color:var(--text-3);font-size:.85rem">Loading…</p>
+            </div>
+          </div>
+          <div class="analytics-card glass-panel">
+            <h4>SLA Status</h4>
+            <div id="analyticsSLA">
+              <p style="color:var(--text-3);font-size:.85rem">Loading…</p>
+            </div>
+          </div>
+          <div class="analytics-card glass-panel">
+            <h4>Export Data</h4>
+            <p style="color:var(--text-3);font-size:.85rem;margin-bottom:14px">Download today's queue activity as JSON.</p>
+            <button class="btn-action btn-export" onclick="exportTodayData()" style="width:100%;justify-content:center">
+              <i class="fas fa-download"></i> Export Today's Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ ALERTS TAB ═══ -->
+    <div class="tab-content" id="alerts-tab">
+      <div class="workspace-section">
+        <h2>Alerts & Notifications</h2>
+
+        <div class="section-card glass-panel">
+          <h3>Staffing Recommendation</h3>
+          <div id="alertsStaffing">
+            <p style="color:var(--text-3);font-size:.88rem">Loading…</p>
+          </div>
+        </div>
+
+        <div class="section-card glass-panel">
+          <h3>Active Alerts</h3>
+          <div id="alertsList" class="alerts-list">
+            <p style="color:var(--text-3);font-size:.88rem">No alerts at this time.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ LOCATIONS TAB ═══ -->
+    <div class="tab-content" id="locations-tab">
+      <div class="workspace-section">
+        <h2>Locations</h2>
+
+        <div class="section-card glass-panel">
+          <h3>Service Points</h3>
+          <div id="locationsList" class="locations-grid">
+            <p style="color:var(--text-3);font-size:.88rem">Loading…</p>
+          </div>
+        </div>
+
+        <div class="section-card glass-panel">
+          <h3>Add Location</h3>
+          <form id="addLocationForm" class="add-location-form" onsubmit="addNewLocation(event)">
+            <div class="form-group">
+              <label>Location Name</label>
+              <input type="text" id="locationName" placeholder="e.g. Branch B" required />
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <input type="text" id="locationDesc" placeholder="Optional description" />
+            </div>
+            <button type="submit" class="primary-button" style="width:auto;align-self:start;padding:10px 22px">
+              <span class="btn-label"><i class="fas fa-plus"></i> Add Location</span>
+              <i class="fa-solid fa-arrow-right btn-arrow"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /adminWorkspace -->
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/script.js"></script>
+  <script>
+    // ── Tab switching ──
+    function switchTab(name) {
+      document.querySelectorAll('.tab-button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === name + '-tab'));
+      if (name === 'analytics') loadAnalytics();
+      if (name === 'alerts')    loadAlertsDashboard();
+      if (name === 'locations') loadLocationsList();
+      if (name === 'tokens')    loadCompleted();
+    }
+
+    // ── Analytics ──
+    async function loadAnalytics() {
+      const resp = await apiFetch('/api/admin/analytics/dashboard');
+      if (!resp) return;
+
+      // Categories
+      let catHtml = '';
+      const cats = resp.category_stats || {};
+      if (Object.keys(cats).length === 0) {
+        catHtml = '<p style="color:var(--text-3);font-size:.85rem">No data yet.</p>';
+      } else {
+        for (const [cat, stats] of Object.entries(cats)) {
+          catHtml += `
+            <div class="category-stat-row">
+              <span>${cat.charAt(0).toUpperCase() + cat.slice(1)}</span>
+              <span style="font-family:var(--font-mono);font-size:.82rem;color:var(--text-2)">
+                ${stats.completed} served · avg ${stats.avg_service_minutes ? Math.round(stats.avg_service_minutes) : '—'}m
+              </span>
+            </div>`;
+        }
+      }
+      document.getElementById('analyticsCategories').innerHTML = catHtml;
+
+      // SLA
+      let slaHtml = '';
+      const sla = resp.sla_status || {};
+      for (const [cat, info] of Object.entries(sla)) {
+        const color = info.breached ? 'var(--rose)' : 'var(--emerald)';
+        const icon  = info.breached ? '⚠️' : '✅';
+        slaHtml += `
+          <div class="category-stat-row">
+            <span>${cat.charAt(0).toUpperCase() + cat.slice(1)}</span>
+            <span style="color:${color};font-size:.82rem">${icon} avg ${Math.round(info.current_avg)}m / ${info.threshold}m limit</span>
+          </div>`;
+      }
+      document.getElementById('analyticsSLA').innerHTML = slaHtml || '<p style="color:var(--text-3);font-size:.85rem">No SLA data.</p>';
+
+      // Peak hours
+      const peak = resp.peak_hours || [];
+      if (peak.length === 0) {
+        document.getElementById('analyticsPeakHours').innerHTML = '<p style="color:var(--text-3);font-size:.85rem">No data yet.</p>';
+      } else {
+        let peakHtml = '';
+        for (const h of peak.slice(0, 5)) {
+          peakHtml += `
+            <div class="category-stat-row">
+              <span style="font-family:var(--font-mono)">${h.hour}:00</span>
+              <span style="font-size:.82rem;color:var(--text-2)">${h.tokens_served} served</span>
+            </div>`;
+        }
+        document.getElementById('analyticsPeakHours').innerHTML = peakHtml;
+      }
+    }
+
+    // ── Alerts ──
+    async function loadAlertsDashboard() {
+      const alertsResp = await apiFetch('/api/admin/alerts?limit=20');
+      if (alertsResp && alertsResp.alerts) {
+        const alerts = alertsResp.alerts;
+        if (alerts.length === 0) {
+          document.getElementById('alertsList').innerHTML = '<p style="color:var(--text-3);font-size:.88rem">No alerts at this time. ✅</p>';
+        } else {
+          let html = '';
+          for (const a of alerts) {
+            const iconMap = { critical: '🔴', warning: '🟡', info: '🔵' };
+            html += `
+              <div class="alert-item alert-${a.severity}">
+                <div class="alert-icon">${iconMap[a.severity] || '🔵'}</div>
+                <div class="alert-body">
+                  <div class="alert-type">${a.alert_type.replace(/_/g,' ')}</div>
+                  <div class="alert-msg">${a.message || ''}</div>
+                  <div class="alert-time">${new Date(a.triggered_at).toLocaleString()} · ${a.status}</div>
+                </div>
+                ${a.status === 'active' ? `<button class="secondary-button" onclick="acknowledgeAlert(${a.id})" style="flex-shrink:0;align-self:center">Acknowledge</button>` : ''}
+              </div>`;
+          }
+          document.getElementById('alertsList').innerHTML = html;
+        }
+      }
+
+      // Staffing
+      const sr = await apiFetch('/api/admin/staffing-recommendation');
+      if (sr) {
+        const colorMap = { critical:'var(--rose)', high:'var(--amber)', medium:'var(--sky)', normal:'var(--emerald)' };
+        const c = colorMap[sr.priority] || 'var(--text-2)';
+        document.getElementById('alertsStaffing').innerHTML = `
+          <div class="staffing-card" style="border-color:${c}">
+            <div class="staffing-priority" style="color:${c}">${sr.priority.toUpperCase()}</div>
+            <div class="staffing-stats">Queue: ${sr.current_queue} · Throughput: ${sr.throughput_per_hour}/h · Avg service: ${sr.avg_service_minutes}m</div>
+            <div class="staffing-message">${sr.message}</div>
+            <div class="staffing-rec">Recommended staff: <strong>${sr.recommended_staff_count}</strong></div>
+          </div>`;
+      }
+    }
+
+    // ── Locations ──
+    async function loadLocationsList() {
+      const resp = await apiFetch('/api/admin/locations');
+      if (!resp) return;
+      let html = '';
+      for (const loc of resp.locations) {
+        html += `
+          <div class="location-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <div>
+              <div class="location-name">${loc.name}</div>
+              <div class="location-desc">${loc.description || 'No description'}</div>
+            </div>
+          </div>`;
+      }
+      document.getElementById('locationsList').innerHTML = html || '<p style="color:var(--text-3);font-size:.88rem">No locations found.</p>';
+    }
+
+    async function addNewLocation(e) {
+      e.preventDefault();
+      const name = document.getElementById('locationName').value;
+      const desc = document.getElementById('locationDesc').value;
+      const resp = await apiFetch('/api/admin/locations', 'POST', { name, description: desc });
+      if (resp && resp.success) {
+        showToast('✅ Location added');
+        document.getElementById('addLocationForm').reset();
+        loadLocationsList();
+      }
+    }
+
+    // ── Completed list ──
+    async function loadCompleted() {
+      const resp = await apiFetch('/api/completed');
+      if (!resp || !resp.tokens) return;
+      const el = document.getElementById('completedList');
+      if (resp.tokens.length === 0) {
+        el.innerHTML = '<p style="color:var(--text-3);font-size:.88rem">No completed tokens yet.</p>';
+        return;
+      }
+      el.innerHTML = resp.tokens.map(t => `
+        <div class="completed-chip">
+          <span class="chip-token">${t.token_label}</span>
+          <span class="chip-name">${t.customer_name}</span>
+        </div>`).join('');
+    }
+
+    // ── Token management ──
+    async function searchToken() {
+      const label = document.getElementById('tokenSearchInput').value.trim().toUpperCase();
+      if (!label) return;
+      const resp = await apiFetch(`/api/token/${label}`);
+      const el = document.getElementById('tokenSearchResult');
+      if (resp && resp.token) {
+        const t = resp.token;
+        const statusClass = 'status-' + t.status;
+        el.innerHTML = `
+          <div class="token-card" style="padding:16px;border-radius:var(--r-md)">
+            <div class="token-card-head">
+              <span class="token-label">${t.token_label}</span>
+              <span class="status-pill ${statusClass}">${t.status}</span>
+            </div>
+            <div class="token-card-name">${t.customer_name} ${t.priority_level ? '⭐ VIP' : ''}</div>
+            <div class="token-card-meta">
+              <span>${t.service_category}</span>
+              ${t.estimated_wait_minutes ? `<span>Est. ${t.estimated_wait_minutes}m wait</span>` : ''}
+            </div>
+            <div class="token-actions">
+              ${t.status === 'waiting' ? `
+                <button class="secondary-button" onclick="pauseToken('${t.token_label}')"><i class="fas fa-pause"></i> Pause</button>
+                <button class="secondary-button" onclick="makeVIP('${t.token_label}')"><i class="fas fa-star"></i> Make VIP</button>
+                <button class="secondary-button" onclick="rescheduleToken('${t.token_label}')"><i class="fas fa-calendar"></i> Reschedule</button>
+                <button class="danger-link" onclick="cancelToken('${t.token_label}')"><i class="fas fa-times"></i> Cancel</button>
+              ` : t.status === 'paused' ? `
+                <button class="secondary-button" onclick="resumeToken('${t.token_label}')"><i class="fas fa-play"></i> Resume</button>
+                <button class="danger-link" onclick="cancelToken('${t.token_label}')"><i class="fas fa-times"></i> Cancel</button>
+              ` : ''}
+            </div>
+          </div>`;
+      } else {
+        el.innerHTML = '<div class="lookup-error"><i class="fas fa-circle-exclamation"></i> Token not found.</div>';
+      }
+    }
+
+    async function pauseToken(label) {
+      const r = await apiFetch(`/api/admin/token/${label}/pause`, 'POST');
+      if (r) { showToast(`⏸ ${label} paused`); searchToken(); pollAdmin(); }
+    }
+    async function resumeToken(label) {
+      const r = await apiFetch(`/api/admin/token/${label}/resume`, 'POST');
+      if (r) { showToast(`▶ ${label} resumed`); searchToken(); pollAdmin(); }
+    }
+    async function cancelToken(label) {
+      if (!confirm(`Cancel token ${label}?`)) return;
+      const r = await apiFetch(`/api/admin/token/${label}/cancel`, 'POST');
+      if (r) { showToast(`❌ ${label} cancelled`); searchToken(); pollAdmin(); }
+    }
+    async function rescheduleToken(label) {
+      const min = prompt('Reschedule for how many minutes from now?', '15');
+      if (!min) return;
+      const r = await apiFetch(`/api/admin/token/${label}/reschedule`, 'POST', { minutes_delay: parseInt(min) });
+      if (r) { showToast(`📅 ${label} rescheduled`); searchToken(); pollAdmin(); }
+    }
+    async function makeVIP(label) {
+      const r = await apiFetch(`/api/admin/token/${label}/make-vip`, 'POST');
+      if (r) { showToast(`⭐ ${label} is now VIP`); searchToken(); pollAdmin(); }
+    }
+
+    async function exportTodayData() {
+      const resp = await apiFetch('/api/admin/analytics/export-today');
+      if (resp) {
+        const blob = new Blob([JSON.stringify(resp, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `queueless-${resp.export_date}.json`;
+        a.click();
+        showToast('✅ Data exported');
+      }
+    }
+
+    async function acknowledgeAlert(id) {
+      const r = await apiFetch(`/api/admin/alerts/${id}/acknowledge`, 'POST');
+      if (r) { showToast('✅ Alert acknowledged'); loadAlertsDashboard(); }
+    }
+
+    function confirmReset() {
+      if (confirm('⚠️ Reset ALL tokens? This cannot be undone.')) resetQueue();
+    }
+  </script>
+</body>
+</html>

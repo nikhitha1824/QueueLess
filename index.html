@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QueueLess | Skip the Line, Save Your Time</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="user-page">
+  <div class="page-shell">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+
+    <!-- ── Topbar ── -->
+    <header class="topbar glass-panel">
+      <div class="brand-lockup">
+        <div class="brand-mark"><i class="fa-solid fa-layer-group"></i></div>
+        <div>
+          <p class="brand-kicker">Smart Queue Management</p>
+          <h1 class="brand-name">QueueLess</h1>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <p class="tagline">Skip the Line, Save Your Time</p>
+        <a href="/admin" class="ghost-link">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Admin</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- ── Main Layout ── -->
+    <main class="user-layout">
+
+      <!-- LEFT COLUMN -->
+      <section class="hero-stack">
+
+        <!-- Hero intro -->
+        <div class="glass-panel hero-panel">
+          <p class="eyebrow"><i class="fa-solid fa-sparkles"></i> QueueLess Experience</p>
+          <h2 class="hero-title">A smarter way to wait.</h2>
+          <p class="hero-copy">Get a digital token, track your position in real time, and come back only when it's your turn — no crowding, no guessing.</p>
+          <div class="hero-badges">
+            <span class="mini-pill"><i class="fa-solid fa-mobile-screen-button"></i> Mobile Ready</span>
+            <span class="mini-pill"><i class="fa-solid fa-bolt"></i> Live Updates</span>
+            <span class="mini-pill"><i class="fa-solid fa-circle-nodes"></i> Smarter Flow</span>
+          </div>
+        </div>
+
+        <!-- Token generator -->
+        <div class="glass-panel generator-panel">
+          <div class="section-head compact">
+            <div>
+              <p class="section-kicker">Get Your Token</p>
+              <h3>Reserve your place in line</h3>
+            </div>
+            <span class="live-badge"><span class="live-dot"></span> LIVE</span>
+          </div>
+
+          <!-- Form -->
+          <div class="form-stack" id="tokenFormCard">
+            <div class="input-wrap">
+              <i class="fa-regular fa-user input-icon"></i>
+              <input type="text" id="customerName" class="modern-input" placeholder="Enter your name" maxlength="50" autocomplete="off" />
+            </div>
+
+            <div class="category-selector">
+              <label>Service Type</label>
+              <div class="category-grid">
+                <button type="button" class="category-btn active" data-category="standard" onclick="selectCategory(this,'standard')">
+                  <i class="fas fa-hourglass-half"></i>
+                  Standard<br><span style="font-size:.68rem;opacity:.7">~5 min</span>
+                </button>
+                <button type="button" class="category-btn" data-category="fast" onclick="selectCategory(this,'fast')">
+                  <i class="fas fa-bolt"></i>
+                  Fast<br><span style="font-size:.68rem;opacity:.7">~2 min</span>
+                </button>
+                <button type="button" class="category-btn" data-category="express" onclick="selectCategory(this,'express')">
+                  <i class="fas fa-rocket"></i>
+                  Express<br><span style="font-size:.68rem;opacity:.7">~1 min</span>
+                </button>
+              </div>
+            </div>
+
+            <label class="vip-row" for="vipCheckbox">
+              <input type="checkbox" id="vipCheckbox">
+              <span><i class="fas fa-star vip-star"></i> <strong>Upgrade to VIP</strong> — Skip non-VIP customers</span>
+            </label>
+
+            <button class="primary-button" id="getTokenBtn" onclick="generateToken()">
+              <span class="btn-spinner"></span>
+              <span class="btn-label">Get My Token</span>
+              <i class="fa-solid fa-arrow-right btn-arrow"></i>
+            </button>
+            <p class="form-error" id="formError"></p>
+          </div>
+
+          <!-- Token result -->
+          <div class="token-result" id="tokenResult" hidden>
+            <div class="result-topline">
+              <span class="result-chip"><i class="fa-solid fa-ticket"></i> Your Token</span>
+              <button class="text-button" type="button" onclick="resetForm()">Get another token</button>
+            </div>
+            <div class="token-hero">
+              <div class="token-badge-big" id="tokenBadgeBig">T0</div>
+              <div class="token-hero-copy">
+                <p class="token-name-display" id="tokenNameDisplay">—</p>
+                <p class="token-subcopy" id="tokenSubcopy">You're officially in the queue.</p>
+              </div>
+            </div>
+            <div class="token-meta-grid">
+              <div class="meta-item">
+                <span class="meta-label">Position</span>
+                <span class="meta-value" id="tokenPosition">—</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Est. Wait</span>
+                <span class="meta-value" id="tokenWait">—</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Status</span>
+                <span class="meta-value" id="tokenStatus">Waiting</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lookup -->
+        <div class="glass-panel lookup-panel">
+          <div class="section-head compact">
+            <div>
+              <p class="section-kicker">Quick Lookup</p>
+              <h3>Check a token's status</h3>
+            </div>
+            <i class="fa-solid fa-magnifying-glass section-icon"></i>
+          </div>
+          <div class="lookup-form">
+            <div class="input-wrap">
+              <i class="fa-solid fa-hashtag input-icon"></i>
+              <input type="text" id="lookupInput" class="modern-input" placeholder="e.g. T3" maxlength="6" />
+            </div>
+            <button class="secondary-button" onclick="lookupToken()">Check</button>
+          </div>
+          <div class="lookup-result" id="lookupResult"></div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN -->
+      <section class="dashboard-stack">
+
+        <!-- Now serving -->
+        <article class="glass-panel spotlight-panel">
+          <div class="section-head compact">
+            <div>
+              <p class="section-kicker">Now Serving</p>
+              <h3>Current token</h3>
+            </div>
+            <span class="pill-live"><span class="live-dot"></span> LIVE</span>
+          </div>
+          <div class="spotlight-token" id="servingToken">—</div>
+          <p class="spotlight-name" id="servingName">Waiting for the first customer</p>
+          <div class="spotlight-meta">
+            <div class="stat-mini">
+              <i class="fa-solid fa-users"></i>
+              <div>
+                <span class="stat-value" id="statWaiting">0</span>
+                <span class="stat-label">Waiting</span>
+              </div>
+            </div>
+            <div class="stat-mini">
+              <i class="fa-solid fa-clock"></i>
+              <div>
+                <span class="stat-value" id="statEstTime">0m</span>
+                <span class="stat-label">Est. Wait</span>
+              </div>
+            </div>
+            <div class="stat-mini">
+              <i class="fa-solid fa-circle-check"></i>
+              <div>
+                <span class="stat-value" id="statCompleted">0</span>
+                <span class="stat-label">Completed</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Waiting queue -->
+        <article class="glass-panel queue-panel">
+          <div class="section-head compact">
+            <div>
+              <p class="section-kicker">Waiting Queue</p>
+              <h3>Who's next?</h3>
+            </div>
+            <span class="queue-count" id="footerCount">0 tokens</span>
+          </div>
+          <div class="queue-scroll" id="waitingList">
+            <div class="empty-state"><i class="fa-regular fa-clock" style="display:block;font-size:1.5rem;margin-bottom:8px;opacity:.4"></i>No one waiting right now.</div>
+          </div>
+        </article>
+
+      </section>
+    </main>
+
+    <footer class="site-footer glass-panel">
+      <p>QueueLess <span>•</span> Smart Queue Management <span>•</span> Fast, calm, and transparent waiting.</p>
+    </footer>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
